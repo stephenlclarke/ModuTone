@@ -51,11 +51,17 @@ jobs:
       - name: Build the Tauri sidecar
         run: npm run build:sidecar:dev
 
+      # Tauri copies the sidecar into Cargo's target directory. Keep that copy
+      # away from the worker build output used to stage the sidecar.
       - name: Cargo clippy
-        run: cargo clippy --workspace -- -D warnings
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/modutone-validation
+        run: cargo clippy --locked --workspace -- -D warnings
 
       - name: Cargo test
-        run: cargo test --workspace
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/modutone-validation
+        run: cargo test --locked --workspace
 
   build:
     needs: lint-and-test
