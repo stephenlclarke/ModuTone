@@ -45,7 +45,7 @@ npm run build:sidecar
 npm run build:sidecar:dev
 ```
 
-This compiles `src-worker/` and copies the binary to `src-tauri/binaries/` with the correct platform suffix (e.g., `modutone-worker-x86_64-pc-windows-msvc.exe`).
+This compiles `src-worker/` and copies the binary to `src-tauri/binaries/` with the correct platform suffix (e.g., `modutone-inference-worker-x86_64-pc-windows-msvc.exe`).
 
 ### 2. Build the application
 

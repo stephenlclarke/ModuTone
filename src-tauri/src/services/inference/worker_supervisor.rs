@@ -402,13 +402,15 @@ pub fn resolve_worker_binary_path() -> Result<PathBuf, String> {
         .parent()
         .ok_or_else(|| "Failed to get exe parent directory".to_string())?;
 
-    let worker_name = if cfg!(windows) {
-        "modutone-worker.exe"
-    } else {
-        "modutone-worker"
-    };
+    Ok(dir.join(worker_binary_name()))
+}
 
-    Ok(dir.join(worker_name))
+pub(crate) fn worker_binary_name() -> &'static str {
+    if cfg!(windows) {
+        "modutone-inference-worker.exe"
+    } else {
+        "modutone-inference-worker"
+    }
 }
 
 // --- Restart watcher loop ---
@@ -782,11 +784,15 @@ mod tests {
         assert!(path.is_ok());
         let path = path.unwrap();
         let name = path.file_name().unwrap().to_str().unwrap();
-        if cfg!(windows) {
-            assert_eq!(name, "modutone-worker.exe");
-        } else {
-            assert_eq!(name, "modutone-worker");
-        }
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../../../tauri.conf.json")).unwrap();
+        let external_bin = config["bundle"]["externalBin"].as_array().unwrap();
+        assert!(external_bin.iter().any(|entry| {
+            entry.as_str().is_some_and(|path| {
+                std::path::Path::new(path).file_name()
+                    == Some(std::ffi::OsStr::new(name.trim_end_matches(".exe")))
+            })
+        }));
     }
 
     #[tokio::test]

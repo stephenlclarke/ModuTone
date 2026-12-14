@@ -12,7 +12,9 @@ use commands::{generation, models, platform, profiles, runtime, settings, tags};
 use services::diagnostics::init_logger;
 use services::inference::job_coordinator::JobCoordinator;
 use services::inference::model_catalog::ModelRegistry;
-use services::inference::worker_supervisor::{resolve_worker_binary_path, WorkerSupervisor};
+use services::inference::worker_supervisor::{
+    resolve_worker_binary_path, worker_binary_name, WorkerSupervisor,
+};
 use services::persistence::metadata_store::MetadataStore;
 use services::platform::window_privacy::PlatformCapabilities;
 
@@ -47,7 +49,7 @@ pub fn run() {
                     "Worker binary resolution failed: {}. App will start in degraded mode.",
                     e
                 );
-                std::path::PathBuf::from("modutone-worker")
+                std::path::PathBuf::from(worker_binary_name())
             });
 
             let supervisor = WorkerSupervisor::new(worker_path);

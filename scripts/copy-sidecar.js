@@ -34,9 +34,9 @@ const ext = process.platform === "win32" ? ".exe" : "";
 // Source: the built worker binary in target/{profile}/
 const src = join(root, "target", profile, `modutone-worker${ext}`);
 
-// Destination: src-tauri/binaries/modutone-worker-{triple}[.exe]
+// Give the bundled sidecar a distinct name from the Cargo worker binary.
 const destDir = join(root, "src-tauri", "binaries");
-const dest = join(destDir, `modutone-worker-${triple}${ext}`);
+const dest = join(destDir, `modutone-inference-worker-${triple}${ext}`);
 
 if (!existsSync(src)) {
   console.error(`ERROR: Worker binary not found at ${src}`);
