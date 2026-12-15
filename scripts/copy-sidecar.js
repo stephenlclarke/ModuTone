@@ -1,6 +1,4 @@
-// Copy the built modutone-worker binary to src-tauri/binaries/ with
-// the Tauri-required target-triple suffix so that `externalBin` can
-// bundle it alongside the main executable at install time.
+// Stage the worker beside the local app and in the Tauri bundle inputs.
 //
 // Usage:
 //   node scripts/copy-sidecar.js            (release profile)
@@ -31,12 +29,15 @@ const triple = hostLine.replace("host:", "").trim();
 // Platform-specific extension
 const ext = process.platform === "win32" ? ".exe" : "";
 
-// Source: the built worker binary in target/{profile}/
-const src = join(root, "target", profile, `modutone-worker${ext}`);
+const profileDir = join(root, "target", profile);
+const src = join(profileDir, `modutone-worker${ext}`);
 
-// Give the bundled sidecar a distinct name from the Cargo worker binary.
+// Use a distinct name for both copies so Tauri can copy its sidecar without
+// replacing the Cargo worker.
+const sidecarName = "modutone-inference-worker";
 const destDir = join(root, "src-tauri", "binaries");
-const dest = join(destDir, `modutone-inference-worker-${triple}${ext}`);
+const dest = join(destDir, `${sidecarName}-${triple}${ext}`);
+const localSidecar = join(profileDir, `${sidecarName}${ext}`);
 
 if (!existsSync(src)) {
   console.error(`ERROR: Worker binary not found at ${src}`);
@@ -49,5 +50,7 @@ if (!existsSync(src)) {
 }
 
 mkdirSync(destDir, { recursive: true });
-copyFileSync(src, dest);
-console.log(`Copied sidecar (${profile}): ${src} -> ${dest}`);
+for (const destination of [dest, localSidecar]) {
+  copyFileSync(src, destination);
+  console.log(`Copied sidecar (${profile}): ${src} -> ${destination}`);
+}
