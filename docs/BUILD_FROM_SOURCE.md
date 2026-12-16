@@ -45,7 +45,7 @@ npm run build:sidecar
 npm run build:sidecar:dev
 ```
 
-This compiles `src-worker/` and copies the binary to `src-tauri/binaries/` with the correct platform suffix (e.g., `modutone-worker-x86_64-pc-windows-msvc.exe`).
+This builds `src-worker/` and copies the worker to two locations. Tauri uses the platform-suffixed file in `src-tauri/binaries/` when it makes a bundle. Local builds use `modutone-inference-worker` beside the app in `target/debug/` or `target/release/`. Windows adds `.exe` to the file name.
 
 ### 2. Build the application
 
